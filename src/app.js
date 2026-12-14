@@ -47,6 +47,18 @@ function formatVolume(value) {
   return `${formatNumber(value)} ${currentUnit}³`;
 }
 
+function updateCameraReadout() {
+  const angle = Math.round((currentYaw * 180) / Math.PI);
+  const wrappedAngle = ((angle + 180) % 360 + 360) % 360 - 180;
+  $("#camera-angle").textContent = `GIRO ${Object.is(wrappedAngle, -0) ? 0 : wrappedAngle}°`;
+}
+
+function rotateCamera(delta) {
+  currentYaw += delta;
+  updateCameraReadout();
+  if (currentPlan) drawScene(currentPlan, currentUnit, currentYaw);
+}
+
 function readForm() {
   return {
     warehouse: {
@@ -108,7 +120,7 @@ function setInvalidState(message) {
 
   ["capacity-number", "placed-number", "requested-number", "occupied-volume", "occupancy-number"]
     .forEach((id) => { document.getElementById(id).textContent = "—"; });
-  ["floor-area", "warehouse-volume", "box-volume", "operating-volume", "available-volume", "storage-free-volume", "theoretical-capacity"]
+  ["floor-area", "warehouse-volume", "box-volume", "operating-volume", "operating-percent-label", "storage-volume", "available-volume", "storage-free-volume", "theoretical-capacity"]
     .forEach((id) => { document.getElementById(id).textContent = "—"; });
   $("#capacity-caption").textContent = "Revisa las dimensiones ingresadas";
   $("#placed-caption").textContent = "No se pudo calcular el acomodo";
@@ -236,7 +248,7 @@ function drawLine(context, start, end, color, width = 1, dash = []) {
 }
 
 function drawTag(context, point, text, options = {}) {
-  const { offsetX = 0, offsetY = 0, color = "#5f746c", background = "rgba(255, 254, 248, .92)", align = "center" } = options;
+  const { offsetX = 0, offsetY = 0, color = "#afd7ff", background = "rgba(8, 19, 33, .94)", align = "center" } = options;
   const x = point.x + offsetX;
   const y = point.y + offsetY;
   context.save();
@@ -252,7 +264,7 @@ function drawTag(context, point, text, options = {}) {
   if (align === "right") left = x - boxWidth;
   const top = y - boxHeight / 2;
   context.fillStyle = background;
-  context.strokeStyle = "rgba(209, 219, 207, .9)";
+  context.strokeStyle = "rgba(75, 123, 169, .72)";
   context.lineWidth = 0.8;
   if (typeof context.roundRect === "function") {
     context.beginPath();
@@ -268,6 +280,36 @@ function drawTag(context, point, text, options = {}) {
   context.restore();
 }
 
+function drawCanvasBackground(context, width, height) {
+  const base = context.createLinearGradient(0, 0, width, height);
+  base.addColorStop(0, "#07111e");
+  base.addColorStop(0.52, "#0a1728");
+  base.addColorStop(1, "#081321");
+  context.fillStyle = base;
+  context.fillRect(0, 0, width, height);
+
+  const glow = context.createRadialGradient(width * 0.72, height * 0.22, 4, width * 0.72, height * 0.22, width * 0.72);
+  glow.addColorStop(0, "rgba(31, 97, 166, .19)");
+  glow.addColorStop(1, "rgba(14, 35, 61, 0)");
+  context.fillStyle = glow;
+  context.fillRect(0, 0, width, height);
+
+  context.save();
+  context.beginPath();
+  for (let x = 20; x < width; x += 28) {
+    context.moveTo(x, 0);
+    context.lineTo(x, height);
+  }
+  for (let y = 18; y < height; y += 28) {
+    context.moveTo(0, y);
+    context.lineTo(width, y);
+  }
+  context.strokeStyle = "rgba(99, 157, 218, .065)";
+  context.lineWidth = 0.6;
+  context.stroke();
+  context.restore();
+}
+
 function drawEmptyScene(message) {
   const bounds = canvas.getBoundingClientRect();
   const width = Math.max(1, bounds.width);
@@ -277,12 +319,11 @@ function drawEmptyScene(message) {
   canvas.height = Math.round(height * pixelRatio);
   canvasContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   canvasContext.clearRect(0, 0, width, height);
-  canvasContext.fillStyle = "#f5f5ee";
-  canvasContext.fillRect(0, 0, width, height);
+  drawCanvasBackground(canvasContext, width, height);
   canvasContext.textAlign = "center";
   canvasContext.textBaseline = "middle";
-  canvasContext.fillStyle = "#71827b";
-  canvasContext.font = "500 12px 'DM Sans', sans-serif";
+  canvasContext.fillStyle = "#9bb4ce";
+  canvasContext.font = "500 12px 'Space Grotesk', sans-serif";
   canvasContext.fillText(message, width / 2, height / 2);
 }
 
@@ -304,9 +345,9 @@ function drawBox(context, project, box, yaw, index) {
   const xSide = showPositiveX ? x + length : x;
   const ySide = showPositiveY ? y + width : y;
   const palette = index % 4;
-  const topColors = ["#a9d2ad", "#9fcba7", "#b2d6b0", "#a3cfa9"];
-  const xFaceColors = ["#397e72", "#427f73", "#36796e", "#3f8576"];
-  const yFaceColors = ["#589f8a", "#549987", "#62a48d", "#589c87"];
+  const topColors = ["#60b2f4", "#75c0ff", "#55a2e9", "#7bc8ff"];
+  const xFaceColors = ["#14578d", "#1a639f", "#104c7f", "#1c6ca8"];
+  const yFaceColors = ["#267bb7", "#2d8bc8", "#226fa9", "#338fca"];
   const boxPoints = (vertices) => vertices.map(([pointX, pointY, pointZ]) => project(pointX, pointY, pointZ));
 
   const yFace = boxPoints([
@@ -319,9 +360,9 @@ function drawBox(context, project, box, yaw, index) {
     [x, y, z + height], [x + length, y, z + height], [x + length, y + width, z + height], [x, y + width, z + height],
   ]);
 
-  fillPolygon(context, yFace, yFaceColors[palette], "rgba(245, 255, 245, .55)", 0.6);
-  fillPolygon(context, xFace, xFaceColors[palette], "rgba(245, 255, 245, .55)", 0.6);
-  fillPolygon(context, topFace, topColors[palette], "rgba(245, 255, 245, .72)", 0.65);
+  fillPolygon(context, yFace, yFaceColors[palette], "rgba(165, 220, 255, .58)", 0.7);
+  fillPolygon(context, xFace, xFaceColors[palette], "rgba(143, 207, 255, .64)", 0.7);
+  fillPolygon(context, topFace, topColors[palette], "rgba(196, 235, 255, .78)", 0.75);
 }
 
 function drawWarehouseFrame(context, project, warehouse) {
@@ -338,7 +379,7 @@ function drawWarehouseFrame(context, project, warehouse) {
   edges.forEach(([startKey, endKey]) => {
     const start = project(...corners[startKey]);
     const end = project(...corners[endKey]);
-    drawLine(context, start, end, "rgba(60, 89, 78, .72)", 1.05);
+    drawLine(context, start, end, "rgba(111, 177, 233, .78)", 1.1);
   });
 }
 
@@ -351,8 +392,7 @@ function drawScene(plan, unit, yaw) {
   canvas.height = Math.round(height * pixelRatio);
   canvasContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   canvasContext.clearRect(0, 0, width, height);
-  canvasContext.fillStyle = "#f5f5ee";
-  canvasContext.fillRect(0, 0, width, height);
+  drawCanvasBackground(canvasContext, width, height);
 
   const { length, width: warehouseWidth, height: warehouseHeight } = plan.warehouse;
   const boundsCorners = [
@@ -377,27 +417,27 @@ function drawScene(plan, unit, yaw) {
   };
 
   const floor = [project(0, 0, 0), project(length, 0, 0), project(length, warehouseWidth, 0), project(0, warehouseWidth, 0)];
-  fillPolygon(canvasContext, floor, "#e9e8df", "#d5dcd1", 1);
+  fillPolygon(canvasContext, floor, "#101d2d", "#2a415c", 1);
 
   const storageWidth = plan.storageWidth;
   if (storageWidth > 0) {
     const storageZone = [project(0, 0, 0), project(length, 0, 0), project(length, storageWidth, 0), project(0, storageWidth, 0)];
-    fillPolygon(canvasContext, storageZone, "#dcebe0", "rgba(171, 202, 181, .58)", 0.7);
+    fillPolygon(canvasContext, storageZone, "#102b44", "rgba(71, 132, 190, .52)", 0.7);
   }
   if (plan.operatingWidth > 0) {
     const operationZone = [project(0, storageWidth, 0), project(length, storageWidth, 0), project(length, warehouseWidth, 0), project(0, warehouseWidth, 0)];
-    fillPolygon(canvasContext, operationZone, "#f4e4d1", "rgba(227, 196, 160, .7)", 0.7);
+    fillPolygon(canvasContext, operationZone, "#2c2119", "rgba(201, 137, 77, .62)", 0.7);
   }
 
   // Light floor grid makes the dimensions and operating strip easier to read.
   canvasContext.save();
   for (let step = 1; step < 8; step += 1) {
     const x = (length * step) / 8;
-    drawLine(canvasContext, project(x, 0, 0), project(x, warehouseWidth, 0), "rgba(117, 145, 128, .14)", 0.65);
+    drawLine(canvasContext, project(x, 0, 0), project(x, warehouseWidth, 0), "rgba(105, 163, 222, .15)", 0.65);
   }
   for (let step = 1; step < 6; step += 1) {
     const y = (warehouseWidth * step) / 6;
-    drawLine(canvasContext, project(0, y, 0), project(length, y, 0), "rgba(117, 145, 128, .13)", 0.65);
+    drawLine(canvasContext, project(0, y, 0), project(length, y, 0), "rgba(105, 163, 222, .14)", 0.65);
   }
   canvasContext.restore();
 
@@ -413,7 +453,7 @@ function drawScene(plan, unit, yaw) {
   boxes.forEach((box, index) => drawBox(canvasContext, project, box, yaw, index));
 
   if (plan.operatingWidth > 0) {
-    drawLine(canvasContext, project(0, storageWidth, 0.012), project(length, storageWidth, 0.012), "#d18655", 1.5, [4, 4]);
+    drawLine(canvasContext, project(0, storageWidth, 0.012), project(length, storageWidth, 0.012), "#ffb66e", 1.5, [4, 4]);
   }
   drawWarehouseFrame(canvasContext, project, plan.warehouse);
 
@@ -424,8 +464,8 @@ function drawScene(plan, unit, yaw) {
   if (plan.operatingWidth > 0 && plan.reservePercent >= 8) {
     const aislePoint = project(length * 0.55, storageWidth + plan.operatingWidth / 2, 0);
     drawTag(canvasContext, aislePoint, `OPERACIÓN ${formatNumber(plan.reservePercent, true)}%`, {
-      color: "#995b32",
-      background: "rgba(255, 248, 238, .82)",
+      color: "#ffc17e",
+      background: "rgba(39, 29, 21, .94)",
       offsetY: 1,
     });
   }
@@ -433,8 +473,8 @@ function drawScene(plan, unit, yaw) {
     canvasContext.save();
     canvasContext.textAlign = "center";
     canvasContext.textBaseline = "middle";
-    canvasContext.fillStyle = "#71827b";
-    canvasContext.font = "500 11px 'DM Sans', sans-serif";
+    canvasContext.fillStyle = "#9bb4ce";
+    canvasContext.font = "500 11px 'Space Grotesk', sans-serif";
     canvasContext.fillText("No hay cajas ubicadas en esta simulación", width / 2, height - 22);
     canvasContext.restore();
   }
@@ -462,8 +502,12 @@ unitSelect.addEventListener("change", () => {
   }
 });
 
+$("#rotate-left").addEventListener("click", () => rotateCamera(-Math.PI / 12));
+$("#rotate-right").addEventListener("click", () => rotateCamera(Math.PI / 12));
+
 $("#reset-camera").addEventListener("click", () => {
   currentYaw = INITIAL_YAW;
+  updateCameraReadout();
   if (currentPlan) drawScene(currentPlan, currentUnit, currentYaw);
 });
 
@@ -479,6 +523,7 @@ canvas.addEventListener("pointermove", (event) => {
   const deltaX = event.clientX - lastPointerX;
   lastPointerX = event.clientX;
   currentYaw += deltaX * 0.012;
+  updateCameraReadout();
   if (currentPlan) drawScene(currentPlan, currentUnit, currentYaw);
 });
 
@@ -496,15 +541,14 @@ canvas.addEventListener("lostpointercapture", stopDragging);
 canvas.addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft") {
     event.preventDefault();
-    currentYaw -= 0.12;
-    if (currentPlan) drawScene(currentPlan, currentUnit, currentYaw);
+    rotateCamera(-0.12);
   } else if (event.key === "ArrowRight") {
     event.preventDefault();
-    currentYaw += 0.12;
-    if (currentPlan) drawScene(currentPlan, currentUnit, currentYaw);
+    rotateCamera(0.12);
   } else if (event.key === "Home") {
     event.preventDefault();
     currentYaw = INITIAL_YAW;
+    updateCameraReadout();
     if (currentPlan) drawScene(currentPlan, currentUnit, currentYaw);
   }
 });
@@ -522,4 +566,5 @@ if ("ResizeObserver" in window) {
 }
 
 setUnitLabels();
+updateCameraReadout();
 updateApp();

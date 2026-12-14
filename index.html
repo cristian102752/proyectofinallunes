@@ -3,10 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f4f3ed" />
+    <meta name="theme-color" content="#070b13" />
     <meta name="description" content="Calcula la capacidad de una bodega y visualiza el acomodo de cajas en 3D." />
     <title>Bodega Inteligente 3D · Simulador de almacenamiento</title>
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./theme.css" />
     <script type="module" src="./src/app.js"></script>
   </head>
   <body>
@@ -145,14 +146,19 @@
                 <p class="section-kicker">VISTA ESPACIAL <span class="live-badge"><span></span> EN VIVO</span></p>
                 <h2 id="scene-title">Distribución en bodega</h2>
               </div>
-              <button id="reset-camera" class="icon-button" type="button" title="Restablecer vista" aria-label="Restablecer vista 3D">
-                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.1 8.1A6.1 6.1 0 1 1 4 11M4 4.8v3.7h3.7" /></svg>
-                <span>Reiniciar vista</span>
-              </button>
+              <div class="scene-actions" role="group" aria-label="Controles de cámara">
+                <button id="rotate-left" class="camera-step-button" type="button" title="Girar 15 grados a la izquierda" aria-label="Girar 15 grados a la izquierda"><span aria-hidden="true">↶</span></button>
+                <button id="rotate-right" class="camera-step-button" type="button" title="Girar 15 grados a la derecha" aria-label="Girar 15 grados a la derecha"><span aria-hidden="true">↷</span></button>
+                <button id="reset-camera" class="icon-button" type="button" title="Restablecer vista" aria-label="Restablecer vista 3D">
+                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.1 8.1A6.1 6.1 0 1 1 4 11M4 4.8v3.7h3.7" /></svg>
+                  <span>Reiniciar vista</span>
+                </button>
+              </div>
             </div>
             <div class="scene-meta">
               <span id="scene-layout">Acomodo calculado · —</span>
-              <span class="drag-hint"><span class="drag-icon" aria-hidden="true">↔</span> Arrastra o usa ← →
+              <span id="camera-angle" class="camera-angle">AZIMUT −41°</span>
+              <span class="drag-hint"><span class="drag-icon" aria-hidden="true">↔</span> Arrastra o usa ← →</span>
             </div>
             <div class="canvas-wrap">
               <canvas id="warehouse-canvas" aria-label="Vista tridimensional de la bodega con las cajas ubicadas y la franja reservada para operación" tabindex="0"></canvas>

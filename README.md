@@ -1,6 +1,6 @@
 # Bodega Inteligente 3D
 
-Aplicación web educativa para estimar cuántas cajas rectangulares caben en una bodega y visualizar un acomodo regular en una vista 3D isométrica. Está construida con HTML, CSS y JavaScript nativo; no requiere instalar dependencias ni conectarse a servicios externos.
+Aplicación web educativa para estimar cuántas cajas rectangulares caben en una bodega y visualizar un acomodo regular en una vista 3D isométrica. Está construida con HTML, CSS y JavaScript nativo; no requiere instalar dependencias ni conectarse a servicios externos. La interfaz usa una paleta oscura azul/negra y Space Grotesk autoalojada; la licencia SIL Open Font License está en `assets/fonts/OFL.txt`.
 
 ## Ejecutar
 
@@ -18,7 +18,7 @@ Abre `http://localhost:4173`. El servidor se enlaza a `0.0.0.0` para permitir la
 2. Registra largo, ancho y alto de una caja rectangular.
 3. Indica cuántas cajas llegan y qué porcentaje del ancho de la bodega quieres reservar para operación.
 4. Elige una unidad. Al cambiarla, las medidas existentes se convierten para conservar su longitud física.
-5. Revisa la capacidad, la orientación seleccionada, los seis resultados, los volúmenes y el porcentaje de ocupación. Arrastra la escena para girarla; con las flechas izquierda y derecha también se puede rotar.
+5. Revisa la capacidad, la orientación seleccionada, los seis resultados, los volúmenes y el porcentaje de ocupación. Gira la escena arrastrándola, con las flechas izquierda/derecha o usando los botones de cámara de ±15°; el ángulo actual aparece sobre la vista.
 
 ## Fórmulas y supuestos
 
