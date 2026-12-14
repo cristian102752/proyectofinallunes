@@ -67,8 +67,34 @@
           </article>
         </section>
 
-        <section class="workspace-grid" aria-label="Configuración y vista tridimensional">
-          <aside class="settings-card" aria-labelledby="settings-title">
+        <nav class="workspace-toolbar" aria-label="Vistas y controles del simulador">
+          <div class="view-tabs" role="group" aria-label="Elegir vista">
+            <button id="view-settings" class="view-tab" type="button" aria-pressed="false" aria-controls="settings-card">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14M7 3v4M13 8v4M9 13v4" /></svg>
+              <span>Parámetros</span>
+            </button>
+            <button id="view-scene" class="view-tab" type="button" aria-pressed="false" aria-controls="scene-card">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m10 2.8 6.8 3.8v6.8L10 17.2l-6.8-3.8V6.6L10 2.8Z" /><path d="m3.5 6.7 6.5 3.7 6.5-3.7M10 10.4v6.3" /></svg>
+              <span>Simulación 3D</span><i class="tab-live-dot" aria-hidden="true"></i>
+            </button>
+            <button id="view-both" class="view-tab is-active" type="button" aria-pressed="true" aria-controls="settings-card scene-card">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="3.2" width="6.2" height="13.6" rx="1.2" /><rect x="11" y="3.2" width="6.2" height="13.6" rx="1.2" /></svg>
+              <span>Vista conjunta</span>
+            </button>
+          </div>
+          <div class="toolbar-camera" role="group" aria-label="Girar la simulación 3D">
+            <span class="toolbar-camera-label">CÁMARA</span>
+            <button id="rotate-left" class="camera-step-button" type="button" title="Girar 15 grados a la izquierda" aria-label="Girar 15 grados a la izquierda"><span aria-hidden="true">↶</span></button>
+            <button id="rotate-right" class="camera-step-button" type="button" title="Girar 15 grados a la derecha" aria-label="Girar 15 grados a la derecha"><span aria-hidden="true">↷</span></button>
+            <button id="reset-camera" class="icon-button" type="button" title="Restablecer vista" aria-label="Restablecer vista 3D">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.1 8.1A6.1 6.1 0 1 1 4 11M4 4.8v3.7h3.7" /></svg>
+              <span>Reiniciar</span>
+            </button>
+          </div>
+        </nav>
+
+        <section id="workspace-grid" class="workspace-grid" data-view-mode="both" aria-label="Configuración y vista tridimensional">
+          <aside id="settings-card" class="settings-card" aria-labelledby="settings-title">
             <div class="card-heading settings-heading">
               <div>
                 <p class="section-kicker">CONFIGURACIÓN</p>
@@ -140,19 +166,11 @@
             <div class="settings-footnote"><span class="info-icon" aria-hidden="true">i</span><span>Al cambiar la unidad, las dimensiones se convierten automáticamente para conservar su medida física.</span></div>
           </aside>
 
-          <section class="scene-card" aria-labelledby="scene-title">
+          <section id="scene-card" class="scene-card" aria-labelledby="scene-title">
             <div class="scene-header">
               <div>
                 <p class="section-kicker">VISTA ESPACIAL <span class="live-badge"><span></span> EN VIVO</span></p>
                 <h2 id="scene-title">Distribución en bodega</h2>
-              </div>
-              <div class="scene-actions" role="group" aria-label="Controles de cámara">
-                <button id="rotate-left" class="camera-step-button" type="button" title="Girar 15 grados a la izquierda" aria-label="Girar 15 grados a la izquierda"><span aria-hidden="true">↶</span></button>
-                <button id="rotate-right" class="camera-step-button" type="button" title="Girar 15 grados a la derecha" aria-label="Girar 15 grados a la derecha"><span aria-hidden="true">↷</span></button>
-                <button id="reset-camera" class="icon-button" type="button" title="Restablecer vista" aria-label="Restablecer vista 3D">
-                  <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.1 8.1A6.1 6.1 0 1 1 4 11M4 4.8v3.7h3.7" /></svg>
-                  <span>Reiniciar vista</span>
-                </button>
               </div>
             </div>
             <div class="scene-meta">

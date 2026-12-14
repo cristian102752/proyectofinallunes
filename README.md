@@ -18,7 +18,8 @@ Abre `http://localhost:4173`. El servidor se enlaza a `0.0.0.0` para permitir la
 2. Registra largo, ancho y alto de una caja rectangular.
 3. Indica cuántas cajas llegan y qué porcentaje del ancho de la bodega quieres reservar para operación.
 4. Elige una unidad. Al cambiarla, las medidas existentes se convierten para conservar su longitud física.
-5. Revisa la capacidad, la orientación seleccionada, los seis resultados, los volúmenes y el porcentaje de ocupación. Gira la escena arrastrándola, con las flechas izquierda/derecha o usando los botones de cámara de ±15°; el ángulo actual aparece sobre la vista.
+5. En la barra superior elige `Parámetros`, `Simulación 3D` o `Vista conjunta`. En pantallas pequeñas inicia en la escena 3D para darle más espacio; el botón de parámetros permite volver al formulario. En escritorio la vista conjunta conserva el formulario y la escena lado a lado.
+6. Revisa la capacidad, la orientación seleccionada, los seis resultados, los volúmenes y el porcentaje de ocupación. Gira la escena arrastrándola, con las flechas izquierda/derecha o usando los botones de cámara de ±15°; el ángulo actual aparece sobre la vista.
 
 ## Fórmulas y supuestos
 

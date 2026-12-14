@@ -8,6 +8,12 @@ const reserveOutput = $("#reserve-output");
 const validationMessage = $("#validation-message");
 const canvas = $("#warehouse-canvas");
 const canvasContext = canvas.getContext("2d");
+const workspaceGrid = $("#workspace-grid");
+const viewButtons = {
+  settings: $("#view-settings"),
+  scene: $("#view-scene"),
+  both: $("#view-both"),
+};
 const MAX_RENDERED_BOXES = 560;
 const INITIAL_YAW = -Math.PI / 4.4;
 const ELEVATION = 0.48;
@@ -57,6 +63,24 @@ function rotateCamera(delta) {
   currentYaw += delta;
   updateCameraReadout();
   if (currentPlan) drawScene(currentPlan, currentUnit, currentYaw);
+}
+
+function setViewMode(mode, shouldScroll = false) {
+  if (!Object.hasOwn(viewButtons, mode)) return;
+  workspaceGrid.dataset.viewMode = mode;
+  Object.entries(viewButtons).forEach(([buttonMode, button]) => {
+    const active = mode === buttonMode;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  if (shouldScroll && typeof workspaceGrid.scrollIntoView === "function") {
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
+    workspaceGrid.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  }
+  window.requestAnimationFrame(() => {
+    if (currentPlan) drawScene(currentPlan, currentUnit, currentYaw);
+  });
 }
 
 function readForm() {
@@ -502,6 +526,10 @@ unitSelect.addEventListener("change", () => {
   }
 });
 
+viewButtons.settings.addEventListener("click", () => setViewMode("settings", true));
+viewButtons.scene.addEventListener("click", () => setViewMode("scene", true));
+viewButtons.both.addEventListener("click", () => setViewMode("both", true));
+
 $("#rotate-left").addEventListener("click", () => rotateCamera(-Math.PI / 12));
 $("#rotate-right").addEventListener("click", () => rotateCamera(Math.PI / 12));
 
@@ -567,4 +595,6 @@ if ("ResizeObserver" in window) {
 
 setUnitLabels();
 updateCameraReadout();
+const startsInSceneView = typeof window.matchMedia === "function" && window.matchMedia("(max-width: 900px)").matches;
+setViewMode(startsInSceneView ? "scene" : "both");
 updateApp();
