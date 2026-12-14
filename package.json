@@ -1,0 +1,11 @@
+{
+  "name": "bodega-inteligente-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulador educativo de capacidad y acomodo de cajas en una bodega rectangular.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f3ed" />
+    <meta name="description" content="Calcula la capacidad de una bodega y visualiza el acomodo de cajas en 3D." />
+    <title>Bodega Inteligente 3D · Simulador de almacenamiento</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="#inicio" aria-label="Bodega Inteligente 3D, inicio">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span class="brand-copy">
+            <strong>BODEGA <span>INTELIGENTE</span></strong>
+            <small>LABORATORIO DE ALMACENAMIENTO</small>
+          </span>
+        </a>
+        <div class="topbar-right">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="topbar-status">SIMULADOR ACTIVO</span>
+          <span class="topbar-divider" aria-hidden="true"></span>
+          <span class="topbar-activity">ACTIVIDAD 3.4 · SENA</span>
+        </div>
+      </header>
+
+      <main id="inicio">
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-rule"></span> FÍSICA APLICADA A LA GESTIÓN LOGÍSTICA</p>
+            <h1 id="page-title">Planea el espacio.<br /><span>Visualiza cada caja.</span></h1>
+            <p class="hero-description">Compara las seis orientaciones de una caja y encuentra un acomodo regular que respete los límites de tu bodega.</p>
+          </div>
+          <div class="hero-note" aria-label="Unidades del simulador">
+            <span class="hero-note-icon" aria-hidden="true">↗</span>
+            <span><strong>Un modelo, seis giros</strong><small>Estimación geométrica en tiempo real</small></span>
+          </div>
+        </section>
+
+        <section class="metrics-grid" aria-label="Resultados principales">
+          <article class="metric-card metric-card--primary">
+            <div class="metric-heading"><span>CAPACIDAD MÁXIMA</span><span class="metric-index">01</span></div>
+            <div class="metric-value"><span id="capacity-number">—</span><small>cajas</small></div>
+            <p id="capacity-caption" class="metric-caption">Mejor acomodo regular posible</p>
+          </article>
+          <article class="metric-card">
+            <div class="metric-heading"><span>CAJAS A UBICAR</span><span class="metric-index">02</span></div>
+            <div class="metric-value"><span id="placed-number">—</span><small>de <span id="requested-number">—</span></small></div>
+            <p id="placed-caption" class="metric-caption">Según la cantidad recibida</p>
+          </article>
+          <article class="metric-card">
+            <div class="metric-heading"><span>VOLUMEN OCUPADO</span><span class="metric-index">03</span></div>
+            <div class="metric-value metric-value--compact"><span id="occupied-volume">—</span></div>
+            <p class="metric-caption">Cajas ubicadas × volumen por caja</p>
+          </article>
+          <article class="metric-card metric-card--occupancy">
+            <div class="metric-heading"><span>OCUPACIÓN DE BODEGA</span><span class="metric-index">04</span></div>
+            <div class="metric-value"><span id="occupancy-number">—</span><small>%</small></div>
+            <div class="occupancy-track" aria-hidden="true"><span id="occupancy-bar"></span></div>
+            <p class="metric-caption">Del volumen total de la bodega</p>
+          </article>
+        </section>
+
+        <section class="workspace-grid" aria-label="Configuración y vista tridimensional">
+          <aside class="settings-card" aria-labelledby="settings-title">
+            <div class="card-heading settings-heading">
+              <div>
+                <p class="section-kicker">CONFIGURACIÓN</p>
+                <h2 id="settings-title">Parámetros físicos</h2>
+              </div>
+              <label class="unit-select-wrap" for="unit-select">
+                <span>UNIDAD</span>
+                <select id="unit-select" aria-label="Unidad de todas las dimensiones">
+                  <option value="m" selected>m</option>
+                  <option value="cm">cm</option>
+                  <option value="mm">mm</option>
+                </select>
+              </label>
+            </div>
+
+            <form id="planner-form" novalidate>
+              <fieldset class="dimension-group">
+                <legend><span class="step-number">01</span><span>Dimensiones de la bodega</span></legend>
+                <div class="dimension-grid">
+                  <label class="dimension-field" for="warehouse-length">
+                    <span>Largo <i>L</i></span>
+                    <div class="input-with-unit"><input id="warehouse-length" name="warehouseLength" type="number" min="0.001" step="any" value="8" inputmode="decimal" required /><small data-unit-label>m</small></div>
+                  </label>
+                  <label class="dimension-field" for="warehouse-width">
+                    <span>Ancho <i>A</i></span>
+                    <div class="input-with-unit"><input id="warehouse-width" name="warehouseWidth" type="number" min="0.001" step="any" value="6" inputmode="decimal" required /><small data-unit-label>m</small></div>
+                  </label>
+                  <label class="dimension-field" for="warehouse-height">
+                    <span>Alto <i>H</i></span>
+                    <div class="input-with-unit"><input id="warehouse-height" name="warehouseHeight" type="number" min="0.001" step="any" value="4" inputmode="decimal" required /><small data-unit-label>m</small></div>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="dimension-group">
+                <legend><span class="step-number">02</span><span>Dimensiones de la caja</span></legend>
+                <div class="dimension-grid">
+                  <label class="dimension-field" for="box-length">
+                    <span>Largo <i>l</i></span>
+                    <div class="input-with-unit"><input id="box-length" name="boxLength" type="number" min="0.001" step="any" value="1.2" inputmode="decimal" required /><small data-unit-label>m</small></div>
+                  </label>
+                  <label class="dimension-field" for="box-width">
+                    <span>Ancho <i>a</i></span>
+                    <div class="input-with-unit"><input id="box-width" name="boxWidth" type="number" min="0.001" step="any" value="0.8" inputmode="decimal" required /><small data-unit-label>m</small></div>
+                  </label>
+                  <label class="dimension-field" for="box-height">
+                    <span>Alto <i>h</i></span>
+                    <div class="input-with-unit"><input id="box-height" name="boxHeight" type="number" min="0.001" step="any" value="0.6" inputmode="decimal" required /><small data-unit-label>m</small></div>
+                  </label>
+                </div>
+              </fieldset>
+
+              <fieldset class="dimension-group plan-group">
+                <legend><span class="step-number">03</span><span>Plan de carga</span></legend>
+                <label class="quantity-field" for="box-quantity">
+                  <span>Cajas que llegan</span>
+                  <div class="quantity-control"><input id="box-quantity" name="quantity" type="number" min="0" max="1000000000" step="1" value="72" inputmode="numeric" required /><span>unidades</span></div>
+                </label>
+                <label class="reserve-label" for="reserve-percent">
+                  <span><strong>Espacio para operación</strong><small>Pasillos, circulación y maniobra</small></span>
+                  <output id="reserve-output" for="reserve-percent">20%</output>
+                </label>
+                <input id="reserve-percent" name="reservePercent" class="reserve-slider" type="range" min="0" max="80" step="1" value="20" />
+                <div class="slider-scale"><span>0% · sin reserva</span><span>80%</span></div>
+              </fieldset>
+            </form>
+
+            <div id="validation-message" class="validation-message" role="alert" hidden></div>
+            <div class="settings-footnote"><span class="info-icon" aria-hidden="true">i</span><span>Al cambiar la unidad, las dimensiones se convierten automáticamente para conservar su medida física.</span></div>
+          </aside>
+
+          <section class="scene-card" aria-labelledby="scene-title">
+            <div class="scene-header">
+              <div>
+                <p class="section-kicker">VISTA ESPACIAL <span class="live-badge"><span></span> EN VIVO</span></p>
+                <h2 id="scene-title">Distribución en bodega</h2>
+              </div>
+              <button id="reset-camera" class="icon-button" type="button" title="Restablecer vista" aria-label="Restablecer vista 3D">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.1 8.1A6.1 6.1 0 1 1 4 11M4 4.8v3.7h3.7" /></svg>
+                <span>Reiniciar vista</span>
+              </button>
+            </div>
+            <div class="scene-meta">
+              <span id="scene-layout">Acomodo calculado · —</span>
+              <span class="drag-hint"><span class="drag-icon" aria-hidden="true">↔</span> Arrastra o usa ← →
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="warehouse-canvas" aria-label="Vista tridimensional de la bodega con las cajas ubicadas y la franja reservada para operación" tabindex="0"></canvas>
+              <div class="scene-count"><span class="scene-count-dot"></span><span id="scene-count">— cajas visibles</span></div>
+              <div id="scene-warning" class="scene-warning" hidden></div>
+            </div>
+            <div class="scene-legend" aria-label="Leyenda de la vista">
+              <span><i class="legend-swatch legend-swatch--box"></i>Caja almacenada</span>
+              <span><i class="legend-swatch legend-swatch--storage"></i>Zona de almacenaje</span>
+              <span><i class="legend-swatch legend-swatch--reserve"></i>Reserva operativa</span>
+              <span class="scene-units" id="scene-units">UNIDADES: m</span>
+            </div>
+            <div class="scene-note"><span class="note-dash" aria-hidden="true"></span><span>La franja libre representa el porcentaje reservado; no incluye estanterías, columnas ni rutas reales.</span></div>
+          </section>
+        </section>
+
+        <section class="detail-grid" aria-label="Detalle de resultados y fórmulas">
+          <article class="detail-card orientation-card">
+            <div class="card-heading detail-heading">
+              <div><p class="section-kicker">COMPARADOR</p><h2>Seis orientaciones posibles</h2></div>
+              <span class="orientation-winner-label"><span aria-hidden="true">✦</span> Mejor acomodo</span>
+            </div>
+            <p class="detail-intro">La caja puede girar en cada eje. Se conserva un solo giro para toda la distribución y se destaca el que acomoda más unidades.</p>
+            <div class="table-scroll">
+              <table class="orientation-table">
+                <thead><tr><th scope="col">Giro <span>(L · A · H)</span></th><th scope="col">Cajas por eje <span>(L × A × H)</span></th><th scope="col">Capacidad</th></tr></thead>
+                <tbody id="orientation-rows"></tbody>
+              </table>
+            </div>
+            <div class="best-layout-callout">
+              <span class="best-layout-icon" aria-hidden="true">↳</span>
+              <span><small>ACOMODO SELECCIONADO</small><strong id="best-layout">—</strong></span>
+              <span class="best-orientation-pill" id="best-orientation-label">—</span>
+            </div>
+          </article>
+
+          <article class="detail-card formula-card">
+            <div class="card-heading detail-heading">
+              <div><p class="section-kicker">FÍSICA APLICADA</p><h2>Resumen de capacidad</h2></div>
+              <span class="formula-mark" aria-hidden="true">∑</span>
+            </div>
+            <div class="physical-grid">
+              <div class="physical-stat"><span>Área del piso</span><strong id="floor-area">—</strong><small>S = L × A</small></div>
+              <div class="physical-stat"><span>Volumen de bodega</span><strong id="warehouse-volume">—</strong><small>Vb = L × A × H</small></div>
+              <div class="physical-stat"><span>Volumen de una caja</span><strong id="box-volume">—</strong><small>Vc = l × a × h</small></div>
+              <div class="physical-stat"><span>Espacio para operar</span><strong id="operating-volume">—</strong><small id="operating-percent-label">— del volumen</small></div>
+              <div class="physical-stat"><span>Volumen de almacenaje</span><strong id="storage-volume">—</strong><small>Vútil = Vb − Voperativo</small></div>
+              <div class="physical-stat"><span>Volumen disponible <i>(total)</i></span><strong id="available-volume">—</strong><small>Vd = Vb − Vo</small></div>
+              <div class="physical-stat"><span>Almacenaje libre</span><strong id="storage-free-volume">—</strong><small>Zona útil − volumen ocupado</small></div>
+            </div>
+            <div class="theoretical-note"><span class="theoretical-symbol" aria-hidden="true">≈</span><span><strong>Referencia teórica: <b id="theoretical-capacity">—</b> cajas</strong><small>Volumen de almacenaje ÷ volumen de caja. No garantiza que encajen físicamente.</small></span></div>
+            <details class="formula-details">
+              <summary>Ver fórmulas y supuestos</summary>
+              <div class="formula-content">
+                <p><code>Vútil = L × [A × (1 − reserva/100)] × H</code><span>La reserva se modela como una franja longitudinal despejada.</span></p>
+                <p><code>C = ⌊L/l′⌋ × ⌊Aútil/a′⌋ × ⌊H/h′⌋</code><span>Se calcula para cada giro; se elige el mayor de los seis.</span></p>
+                <p><code>Vo = Vc × N · %O = (Vo/Vb) × 100 · Vd = Vb − Vo</code><span>La ocupación y el volumen disponible se calculan sobre la bodega completa.</span></p>
+              </div>
+            </details>
+          </article>
+        </section>
+
+        <footer class="page-footer">
+          <span class="footer-mark" aria-hidden="true">BI<span>3D</span></span>
+          <p>Modelo educativo de acomodo regular. Verifica siempre las restricciones físicas y de seguridad de la bodega real.</p>
+          <a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
+        </footer>
+      </main>
+    </div>
+  </body>
+</html>
